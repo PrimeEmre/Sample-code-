@@ -9,3 +9,15 @@ C-Programing/**/*.pdb
 
 # Unity generated files
 maze_game/obj/
+
+# Task manager runtime data (created by the program)
+C-Programing/Real-World_Projects/tasks.txt
+
+# IboChat runtime/secret files (never commit)
+Python-projects/IboChat/.env
+Python-projects/IboChat/*.db
+Python-projects/IboChat/voice_cache/
+
+# Secrets: never commit an .env anywhere in this repo
+.env
+**/.env
