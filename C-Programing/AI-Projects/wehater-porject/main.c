@@ -166,9 +166,6 @@ static void train(Model *m, const WeatherData data[], int size,
     m->residual_std = sqrt(se / n_ref);
 }
 
-// ---- Training data and model construction -------------------------------------
-// Shared by the console program below and the Win32 GUI (gui/gui.c).
-
 #define N_VAL 4
 
 // temp, humidity, wind, next-day temp
