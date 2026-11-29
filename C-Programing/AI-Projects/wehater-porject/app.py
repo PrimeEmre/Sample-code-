@@ -2,9 +2,9 @@
 
 Run with:  py -3 app.py
 
-Live conditions come from Open-Meteo (no API key). The model itself is still
-trained on the 18 synthetic rows in forecaster.py, so forecasts for cities
-outside that training range are extrapolations - the UI says so when it happens.
+Live conditions come from Open-Meteo (no API key) for the selected city only.
+The model is trained on the 18 synthetic rows in forecaster.py, so forecasts
+for cities outside that training range are extrapolations - the UI says so.
 """
 
 import queue
@@ -23,10 +23,6 @@ MUTED = "#6b7785"
 ACCENT = "#2f6fed"
 WARN = "#b45309"
 FONT = "Segoe UI"
-
-# Range the model was actually trained on (see forecaster.TRAIN_DATA).
-TRAIN_MIN = min(r[0] for r in fc.TRAIN_DATA)
-TRAIN_MAX = max(r[0] for r in fc.TRAIN_DATA)
 
 
 class App:
@@ -56,6 +52,8 @@ class App:
         self.refresh()
         self._poll()
 
+    # ------------------------------------------------------------------ UI
+
     def _card(self, parent):
         return tk.Frame(parent, bg=CARD, highlightbackground=BORDER, highlightthickness=1)
 
@@ -74,20 +72,24 @@ class App:
         body.columnconfigure(1, weight=1, uniform="col")
         body.rowconfigure(0, weight=1)
 
+        # Left card: city picker + today's conditions
         left = self._card(body)
         left.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
         tk.Label(left, text="Today's conditions", bg=CARD, fg=TEXT,
                  font=(FONT, 12, "bold")).pack(anchor="w", padx=16, pady=(14, 8))
 
         picker = tk.Frame(left, bg=CARD)
-        picker.pack(fill="x", padx=16, pady=(0, 4))
+        picker.pack(fill="x", padx=16, pady=(0, 8))
         self.city_var = tk.StringVar(value=world.LABELS[0])
-        self.combo = ttk.Combobox(picker, textvariable=self.city_var,
-                                  values=world.LABELS, state="readonly", width=26)
-        self.combo.pack(side="left")
+        ttk.Combobox(picker, textvariable=self.city_var, values=world.LABELS,
+                     state="readonly", width=26).pack(side="left")
         self.fetch_btn = ttk.Button(picker, text="Fetch live", command=self.fetch_live)
         self.fetch_btn.pack(side="left", padx=(8, 0))
 
+        # Live readout: only the selected city's current temperature.
+        self.live_label = tk.Label(left, text="Select a city and press Fetch live",
+                                   bg=CARD, fg=ACCENT, font=(FONT, 18, "bold"))
+        self.live_label.pack(anchor="w", padx=16, pady=(4, 0))
         self.status = tk.Label(left, text="", bg=CARD, fg=MUTED, font=(FONT, 8))
         self.status.pack(anchor="w", padx=16, pady=(0, 8))
 
@@ -101,6 +103,7 @@ class App:
 
         ttk.Button(left, text="Reset", command=self._reset).pack(anchor="w", padx=16, pady=(4, 16))
 
+        # Right card: tomorrow's forecast
         right = self._card(body)
         right.grid(row=0, column=1, sticky="nsew", padx=(8, 0))
         tk.Label(right, text="Tomorrow", bg=CARD, fg=TEXT,
@@ -134,7 +137,6 @@ class App:
                  font=(FONT, 10, "bold")).pack(side="right")
         ttk.Scale(row, from_=lo, to=hi, variable=var, orient="horizontal",
                   command=lambda _=None: self.refresh()).pack(fill="x", pady=(4, 0))
-        var.trace_add("write", lambda *_: self.refresh())
         self._sliders.append((var, svar, unit, fmt))
         svar.set(f"{fmt.format(var.get())} {unit}")
 
@@ -162,11 +164,11 @@ class App:
             tv.insert("", "end", values=(r["name"], f"{r['mae']:.2f}",
                                          f"{r['rmse']:.2f}", f"{r['skill']:+.1f}%"))
 
-        w = self._card(foot)
-        w.grid(row=0, column=1, sticky="nsew", padx=(8, 0))
-        tk.Label(w, text="Weights", bg=CARD, fg=TEXT,
+        weights = self._card(foot)
+        weights.grid(row=0, column=1, sticky="nsew", padx=(8, 0))
+        tk.Label(weights, text="Weights", bg=CARD, fg=TEXT,
                  font=(FONT, 12, "bold")).pack(anchor="w", padx=16, pady=(12, 6))
-        grid = tk.Frame(w, bg=CARD)
+        grid = tk.Frame(weights, bg=CARD)
         grid.pack(fill="x", padx=16, pady=(0, 14))
         grid.columnconfigure(1, weight=1)
         for i, (name, val) in enumerate(zip(fc.FEATURE_NAMES, self.model.w)):
@@ -174,6 +176,8 @@ class App:
                      font=(FONT, 9)).grid(row=i, column=0, sticky="w")
             tk.Label(grid, text=f"{val:+.3f}", bg=CARD, fg=TEXT,
                      font=(FONT, 9, "bold")).grid(row=i, column=1, sticky="e", padx=(12, 0))
+
+    # ------------------------------------------------------------ live fetch
 
     def fetch_live(self):
         if self._busy:
@@ -184,7 +188,7 @@ class App:
         self.status.config(text=f"Fetching {label}...", fg=MUTED)
 
         # The worker only touches the queue. Tk widgets are updated by _poll on
-        # the main thread, because calling root.after() from a thread is unsafe.
+        # the main thread, because calling Tk from a worker thread is unsafe.
         def work():
             try:
                 self._results.put((label, world.fetch_city(label), None))
@@ -208,29 +212,33 @@ class App:
         if error:
             self.status.config(text=f"{label}: {error}", fg=WARN)
             return
+        # Only the selected city's temperature is shown.
         self.temp_var.set(round(result["temperature"], 1))
         self.hum_var.set(round(result["humidity"]))
         self.wind_var.set(round(result["wind"]))
         stamp = result["time"].replace("T", " ")
-        self.status.config(text=f"{label} - live at {stamp}", fg=MUTED)
+        self.live_label.config(text=f"Now in {label.split(',')[0]}: "
+                                    f"{result['temperature']:.1f} C")
+        self.status.config(text=f"live at {stamp}", fg=MUTED)
+
+    # -------------------------------------------------------------- refresh
 
     def refresh(self, *_):
         if not hasattr(self, "result_label"):
             return
         for var, svar, unit, fmt in self._sliders:
             svar.set(f"{fmt.format(var.get())} {unit}")
-        t = self.temp_var.get()
-        h = self.hum_var.get()
-        w = self.wind_var.get()
+
+        t, h, w = self.temp_var.get(), self.hum_var.get(), self.wind_var.get()
         pred = self.model.forecast(t, h, w)
         band = 1.96 * self.model.residual_std
         self.result_label.config(text=f"{pred:.1f} C")
         self.band_label.config(text=f"+/- {band:.1f} C")
         self.delta_label.config(text=f"{pred - t:+.1f} C vs today")
 
-        if t < TRAIN_MIN or t > TRAIN_MAX:
+        if t < fc.TRAIN_MIN or t > fc.TRAIN_MAX:
             self.warn_label.config(
-                text=f"Outside the {TRAIN_MIN:.0f}-{TRAIN_MAX:.0f} C range this model "
+                text=f"Outside the {fc.TRAIN_MIN:.0f}-{fc.TRAIN_MAX:.0f} C range this model "
                      f"was trained on - treat as extrapolation.")
         else:
             self.warn_label.config(text="")
@@ -250,3 +258,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    

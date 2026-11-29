@@ -7,6 +7,8 @@
 
 #include <stdio.h>
 #include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define N_FEATURES 6
 #define L2 1e-3          // ridge penalty, keeps weights small on tiny data
@@ -202,6 +204,20 @@ static void build_model(Model *model) {
 
 #ifndef FORECASTER_NO_MAIN   // the GUI defines this and supplies its own entry point
 int main(void) {
+#ifdef _WIN32
+    // Open the Tkinter weather window (app.py, next to this file).
+    {
+        char dir[1024], cmd[1400];
+        strncpy(dir, __FILE__, sizeof dir - 1);
+        dir[sizeof dir - 1] = 0;
+        char *slash = strrchr(dir, '\\');
+        char *fwd = strrchr(dir, '/');
+        if (fwd > slash) slash = fwd;
+        if (slash) *slash = 0; else strcpy(dir, ".");
+        snprintf(cmd, sizeof cmd, "start \"\" py -3 \"%s\\app.py\"", dir);
+        system(cmd);
+    }
+#endif
     int n_train = N_TRAIN, n_val = N_VAL;
     const WeatherData *train_set = shuffled;
     const WeatherData *val_set = shuffled + N_TRAIN;
