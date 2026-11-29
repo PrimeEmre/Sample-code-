@@ -31,6 +31,7 @@ static HWND   g_place, g_go, g_edit[3], g_wet, g_status, g_result, g_note, g_wea
 static HFONT  g_font, g_big;
 static int    g_ready = 0, g_busy = 0;
 static double g_train_min, g_train_max;     // temperature range the model has seen
+static double g_hum_min, g_hum_max, g_wind_min, g_wind_max;   // humidity / wind ranges seen
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -59,7 +60,7 @@ static int read_value(HWND edit, double *out) {
     if (buf[0] == L'\0') return 0;
     *out = wcstod(buf, &end);
     while (*end == L' ') end++;
-    return *end == L'\0';
+    return *end == L'\0' && isfinite(*out);
 }
 
 // ---------------------------------------------------------------------------
@@ -137,7 +138,9 @@ static void update_forecast(void) {
 
     double f = forecast(&g_model, t, h, w);
     double band = 1.96 * g_model.residual_std;
-    int in_range = (t >= g_train_min && t <= g_train_max);
+    int temp_ok = (t >= g_train_min && t <= g_train_max);
+    int in_range = temp_ok && h >= g_hum_min && h <= g_hum_max &&
+                   w >= g_wind_min && w <= g_wind_max;
 
     snprintf(line, sizeof line, "%.1f " DEG "C", f);
     set_text(g_result, line);
@@ -145,11 +148,16 @@ static void update_forecast(void) {
     if (in_range)
         snprintf(line, sizeof line, "95%% range: +/- %.1f " DEG "C  (%.1f to %.1f " DEG "C)",
                  band, f - band, f + band);
-    else
+    else if (!temp_ok)
         snprintf(line, sizeof line,
                  "Rough guess only: %.1f " DEG "C is outside the %.0f to %.0f " DEG "C this model "
                  "was trained on, so the +/- %.1f " DEG "C range is optimistic.",
                  t, g_train_min, g_train_max, band);
+    else
+        snprintf(line, sizeof line,
+                 "Rough guess only: humidity or wind is outside what this model was trained on "
+                 "(%.0f-%.0f %%, %.0f-%.0f km/h), so the +/- %.1f " DEG "C range is optimistic.",
+                 g_hum_min, g_hum_max, g_wind_min, g_wind_max, band);
     set_text(g_note, line);
 
     int wet = SendMessageW(g_wet, BM_GETCHECK, 0, 0) == BST_CHECKED;
@@ -268,7 +276,9 @@ static int json_str(const char *s, const char *key, char *out, size_t n) {
 
 static const char *wmo_text(int c) {
     if (c == 0) return "clear sky";
-    if (c <= 3) return "partly cloudy";
+    if (c == 1) return "mainly clear";
+    if (c == 2) return "partly cloudy";
+    if (c == 3) return "overcast";
     if (c == 45 || c == 48) return "fog";
     if (c >= 51 && c <= 57) return "drizzle";
     if (c >= 61 && c <= 67) return "rain";
@@ -304,6 +314,13 @@ static DWORD WINAPI fetch_thread(LPVOID arg) {
     got = http_get(url, json, 65536);
     if (got == 0) {
         snprintf(f->err, sizeof f->err, "Couldn't reach the weather service. Check your internet connection.");
+        goto done;
+    }
+    if (strstr(json, "\"error\":true")) {       // e.g. rate limit; the body carries a "reason"
+        char reason[160] = "";
+        json_str(json, "reason", reason, sizeof reason);
+        snprintf(f->err, sizeof f->err, "The weather service returned an error%s%s. Try again in a moment.",
+                 reason[0] ? ": " : "", reason);
         goto done;
     }
 
@@ -403,6 +420,8 @@ static void start_fetch(HWND hwnd) {
 
 static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
+    case DM_GETDEFID:                    // lets Enter press "Get weather"
+        return MAKELRESULT(ID_GO, DC_HASDEFID);
     case WM_CREATE: {
         make(hwnd, L"STATIC", "Weather Forecaster", SS_LEFT, 20, 12, 400, 30, 0, g_big);
         make(hwnd, L"STATIC", "Where are you? (city or country)", SS_LEFT, 20, 48, 400, 20, 0, g_font);
@@ -493,6 +512,14 @@ int main(void) {
     for (int i = 1; i < N_ALL; i++) {
         if (ALL_DATA[i].temperature < g_train_min) g_train_min = ALL_DATA[i].temperature;
         if (ALL_DATA[i].temperature > g_train_max) g_train_max = ALL_DATA[i].temperature;
+    }
+    g_hum_min = g_hum_max = ALL_DATA[0].humidity;
+    g_wind_min = g_wind_max = ALL_DATA[0].wind_speed;
+    for (int i = 1; i < N_ALL; i++) {
+        if (ALL_DATA[i].humidity < g_hum_min)    g_hum_min = ALL_DATA[i].humidity;
+        if (ALL_DATA[i].humidity > g_hum_max)    g_hum_max = ALL_DATA[i].humidity;
+        if (ALL_DATA[i].wind_speed < g_wind_min) g_wind_min = ALL_DATA[i].wind_speed;
+        if (ALL_DATA[i].wind_speed > g_wind_max) g_wind_max = ALL_DATA[i].wind_speed;
     }
 
     // Fonts live in gdi32, which the default gcc link doesn't include. Loading the two
