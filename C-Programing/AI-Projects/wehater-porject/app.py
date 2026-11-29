@@ -24,13 +24,49 @@ ACCENT = "#2f6fed"
 WARN = "#b45309"
 FONT = "Segoe UI"
 
+DEFAULTS = {"temp": 23.0, "hum": 50.0, "wind": 10.0}
+
+
+def describe(t, h, w):
+    """Brief, plain-language description of the weather and humidity."""
+    if t >= 30:
+        temp_txt = f"It is hot ({t:.1f} C)"
+    elif t >= 20:
+        temp_txt = f"It is warm ({t:.1f} C)"
+    elif t >= 12:
+        temp_txt = f"It is mild ({t:.1f} C)"
+    elif t >= 0:
+        temp_txt = f"It is cool ({t:.1f} C)"
+    elif t >= -15:
+        temp_txt = f"It is cold ({t:.1f} C)"
+    else:
+        temp_txt = f"It is extremely cold ({t:.1f} C)"
+
+    if h >= 85:
+        hum_txt = f"humidity is very high ({h:.0f}%) - the air feels muggy and damp"
+    elif h >= 65:
+        hum_txt = f"humidity is high ({h:.0f}%) - the air feels a little heavy"
+    elif h >= 40:
+        hum_txt = f"humidity is comfortable ({h:.0f}%)"
+    else:
+        hum_txt = f"humidity is low ({h:.0f}%) - the air feels dry"
+
+    if w >= 40:
+        wind_txt = f"and it is very windy ({w:.0f} km/h)."
+    elif w >= 20:
+        wind_txt = f"and it is breezy ({w:.0f} km/h)."
+    else:
+        wind_txt = f"and winds are light ({w:.0f} km/h)."
+
+    return f"{temp_txt}, {hum_txt}, {wind_txt}"
+
 
 class App:
     def __init__(self, root):
         self.root = root
         root.title("Weather Forecaster")
-        root.geometry("980x760")
-        root.minsize(900, 700)
+        root.geometry("980x700")
+        root.minsize(900, 620)
         root.configure(bg=BG)
 
         try:
@@ -39,7 +75,6 @@ class App:
             pass
 
         self.model, self.train_rows, self.val_rows = fc.build()
-        self._sliders = []
         self._busy = False
         self._results = queue.Queue()
 
@@ -72,7 +107,7 @@ class App:
         body.columnconfigure(1, weight=1, uniform="col")
         body.rowconfigure(0, weight=1)
 
-        # Left card: city picker + today's conditions
+        # Left card: city picker + live conditions + description
         left = self._card(body)
         left.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
         tk.Label(left, text="Today's conditions", bg=CARD, fg=TEXT,
@@ -82,7 +117,7 @@ class App:
         picker.pack(fill="x", padx=16, pady=(0, 8))
         self.city_var = tk.StringVar(value=world.LABELS[0])
         ttk.Combobox(picker, textvariable=self.city_var, values=world.LABELS,
-                     state="readonly", width=26).pack(side="left")
+                     state="readonly", width=30).pack(side="left")
         self.fetch_btn = ttk.Button(picker, text="Fetch live", command=self.fetch_live)
         self.fetch_btn.pack(side="left", padx=(8, 0))
 
@@ -93,15 +128,11 @@ class App:
         self.status = tk.Label(left, text="", bg=CARD, fg=MUTED, font=(FONT, 8))
         self.status.pack(anchor="w", padx=16, pady=(0, 8))
 
-        self.temp_var = tk.DoubleVar(value=23.0)
-        self.hum_var = tk.DoubleVar(value=50.0)
-        self.wind_var = tk.DoubleVar(value=10.0)
-
-        self._slider(left, "Temperature", self.temp_var, -30, 45, "C", "{:.1f}")
-        self._slider(left, "Humidity", self.hum_var, 0, 100, "%", "{:.0f}")
-        self._slider(left, "Wind speed", self.wind_var, 0, 120, "km/h", "{:.0f}")
-
-        ttk.Button(left, text="Reset", command=self._reset).pack(anchor="w", padx=16, pady=(4, 16))
+        tk.Label(left, text="Description", bg=CARD, fg=TEXT,
+                 font=(FONT, 10, "bold")).pack(anchor="w", padx=16, pady=(10, 2))
+        self.desc_label = tk.Label(left, text="", bg=CARD, fg=TEXT, font=(FONT, 10),
+                                   wraplength=400, justify="left")
+        self.desc_label.pack(anchor="w", padx=16, pady=(0, 16))
 
         # Right card: tomorrow's forecast
         right = self._card(body)
@@ -125,20 +156,6 @@ class App:
 
         tk.Label(right, text="95% band from validation residuals", bg=CARD, fg=MUTED,
                  font=(FONT, 8)).pack(anchor="w", padx=16, pady=(14, 16), side="bottom")
-
-    def _slider(self, parent, label, var, lo, hi, unit, fmt):
-        row = tk.Frame(parent, bg=CARD)
-        row.pack(fill="x", padx=16, pady=(0, 12))
-        top = tk.Frame(row, bg=CARD)
-        top.pack(fill="x")
-        tk.Label(top, text=label, bg=CARD, fg=TEXT, font=(FONT, 10)).pack(side="left")
-        svar = tk.StringVar()
-        tk.Label(top, textvariable=svar, bg=CARD, fg=ACCENT,
-                 font=(FONT, 10, "bold")).pack(side="right")
-        ttk.Scale(row, from_=lo, to=hi, variable=var, orient="horizontal",
-                  command=lambda _=None: self.refresh()).pack(fill="x", pady=(4, 0))
-        self._sliders.append((var, svar, unit, fmt))
-        svar.set(f"{fmt.format(var.get())} {unit}")
 
     def _build_footer(self):
         foot = tk.Frame(self.root, bg=BG)
@@ -212,24 +229,30 @@ class App:
         if error:
             self.status.config(text=f"{label}: {error}", fg=WARN)
             return
-        # Only the selected city's temperature is shown.
-        self.temp_var.set(round(result["temperature"], 1))
-        self.hum_var.set(round(result["humidity"]))
-        self.wind_var.set(round(result["wind"]))
+        # Only the selected city's conditions are shown, with a brief description.
+        self.current = {
+            "temp": result["temperature"],
+            "hum": result["humidity"],
+            "wind": result["wind"],
+        }
         stamp = result["time"].replace("T", " ")
         self.live_label.config(text=f"Now in {label.split(',')[0]}: "
-                                    f"{result['temperature']:.1f} C")
+                                    f"{result['temperature']:.1f} C, "
+                                    f"{result['humidity']:.0f}% humidity")
         self.status.config(text=f"live at {stamp}", fg=MUTED)
+        self.refresh()
 
     # -------------------------------------------------------------- refresh
 
     def refresh(self, *_):
         if not hasattr(self, "result_label"):
             return
-        for var, svar, unit, fmt in self._sliders:
-            svar.set(f"{fmt.format(var.get())} {unit}")
 
-        t, h, w = self.temp_var.get(), self.hum_var.get(), self.wind_var.get()
+        # Conditions: live values if fetched, otherwise the defaults.
+        cur = getattr(self, "current", DEFAULTS)
+        t, h, w = cur["temp"], cur["hum"], cur["wind"]
+        self.desc_label.config(text=describe(t, h, w))
+
         pred = self.model.forecast(t, h, w)
         band = 1.96 * self.model.residual_std
         self.result_label.config(text=f"{pred:.1f} C")
@@ -243,12 +266,6 @@ class App:
         else:
             self.warn_label.config(text="")
 
-    def _reset(self):
-        self.temp_var.set(23.0)
-        self.hum_var.set(50.0)
-        self.wind_var.set(10.0)
-        self.status.config(text="", fg=MUTED)
-
 
 def main():
     root = tk.Tk()
@@ -258,4 +275,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
