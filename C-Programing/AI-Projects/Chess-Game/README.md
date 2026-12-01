@@ -82,6 +82,25 @@ If the side to move has no legal moves, `BEST` prints `MATE` or `STALEMATE`. A b
 
 Depth 6 is slow. In a test after 1.e4 on one PC, depths 1 to 5 answered in well under a second, and depth 6 took about four seconds.
 
+## Tests
+
+The tests live in this copy of the project (not in the original repository). They build the engine into a private temporary folder, so nothing in your project changes.
+
+```
+pip install -r requirements-dev.txt
+playwright install chromium
+pytest
+```
+
+| Test | The bug it guards against |
+|---|---|
+| wrong or relative engine path | `POST /api/human` answers 500 |
+| folder called `statics` instead of `static` | the page loads, but its CSS and JavaScript answer 404 |
+| every `static/...` link in the page is served | a renamed or missing asset |
+| a capture in a real browser (the AI reply is scripted) | clicking a piece and then an enemy piece must capture |
+
+`gcc` is required. Without Playwright, the browser test is skipped.
+
 ## Limitations
 
 - No en passant
