@@ -17,7 +17,7 @@ import os
 from flask import Flask, request, jsonify, send_from_directory
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-# Compiled binary lives NEXT TO server.py. Use engine.exe on Windows.
+# The compiled binary lives in the engine/ folder next to server.py. Use engine.exe on Windows.
 ENGINE = os.path.join(BASE, "engine", "engine.exe" if os.name == "nt" else "engine")
 DEPTH = "4"  # how many moves ahead the AI thinks (1-6)
 

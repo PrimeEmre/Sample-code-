@@ -4,16 +4,18 @@
  * The AI brain. Called from Python.
  *
  * Usage:
- *   ./engine BEST  <board64> <side> [depth]      -> prints best move e2e4
- *   ./engine CHECK <board64> <side> <move>       -> prints OK or ILLEGAL
+ *   ./engine BEST  <board64> <side> [depth] [rights]   -> prints best move e2e4
+ *   ./engine CHECK <board64> <side> <move>  [rights]   -> prints OK or ILLEGAL
  *   If the side to move has no legal moves, prints MATE or STALEMATE.
  *
  * board64: 64 chars, row 0 = rank 8 (top), '.' = empty.
  *          Uppercase = White, lowercase = Black.
  * side:    'w' or 'b'
  * move:    e.g. e2e4
+ * depth:   search depth 1-6 (default 3)
+ * rights:  castling rights, e.g. KQkq (the default)
  *
- * Simplifications (Lite version): no castling, no en passant,
+ * Simplifications (Lite version): no en passant,
  * pawns auto-promote to queen.
  */
 
