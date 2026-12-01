@@ -1,0 +1,9 @@
+flask>=3,<4
+faster-whisper>=1.2,<2
+
+# faster-whisper 1.2.1 decodes audio with PyAV and calls av.open(..., metadata_errors=...).
+# PyAV 19 removed that argument, so with av 19.x every request fails with:
+#   TypeError: open() got an unexpected keyword argument 'metadata_errors'
+# Tested: av 18.0.0 and older work, 19.0.0, 19.0.1 and 19.0.2 fail. Remove this pin only after
+# `pytest` passes with a newer av.
+av>=14,<19

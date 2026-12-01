@@ -106,6 +106,7 @@ Sample-code-/
 |---|---|---|
 | **How to Make an AI in Python (Book Agent)** | [`Python-AI-Projects`](./Python-projects/Python-AI-Projects/) | [Read](https://blog.emreguzel.ca/how-to-make-ai-in-python) |
 | **How to Make a Tkinter Project** | [`Tkinter`](./Python-projects/Tkinter/) | [Read](https://blog.emreguzel.ca/2026/01/02/python-modules-the-ultimate-guide/) |
+| **Flask Speech to Text With faster-whisper (Hold to Talk)** | [`Flask-Hold-To-Talk`](./Python-projects/Flask-Hold-To-Talk/) | [Read](https://blog.emreguzel.ca/2026/12/01/flask-speech-to-text-with-faster-whisper-hold-to-talk/) |
 | **Basics of Python & Stock Trackers** | [`Basics-Of-Python`](./Python-projects/Basics-Of-Python/) · [`Python-module`](./Python-projects/Python-module/) | [Read](https://blog.emreguzel.ca/2025/12/15/learn-python-for-beginners/) |
 
 Sub-projects inside `Python-AI-Projects`: [`AI-Web-Agent`](./Python-projects/Python-AI-Projects/AI-Web-Agent/), [`Audio-Book-Agent`](./Python-projects/Python-AI-Projects/Audio-Book-Agent/), [`Bulding-Chatbot-In-Website-`](./Python-projects/Python-AI-Projects/Bulding-Chatbot-In-Website-/), [`Jarvis_Text_Bot`](./Python-projects/Python-AI-Projects/Jarvis_Text_Bot/).

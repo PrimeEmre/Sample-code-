@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hold to talk</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; }
+    button { font-size: 1.1rem; padding: .9rem 1.4rem; border: 0; border-radius: .6rem; background: #2563eb; color: #fff; cursor: pointer; user-select: none; touch-action: none; }
+    button.recording { background: #dc2626; }
+    #status { margin: 1rem 0; color: #555; }
+    #out { font-size: 1.15rem; min-height: 2rem; }
+  </style>
+</head>
+<body>
+  <h1>Hold to talk</h1>
+  <button id="talk">Hold to talk</button>
+  <p id="status">Ready</p>
+  <p id="out"></p>
+
+  <script>
+    const talk = document.getElementById('talk');
+    const statusEl = document.getElementById('status');
+    const out = document.getElementById('out');
+    let recorder = null, stream = null, chunks = [];
+    let pressed = false;                                      // is the button still down?
+
+    async function start() {
+      pressed = true;
+      if (recorder || !window.isSecureContext) return;       // the microphone needs https or localhost
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        statusEl.textContent = 'Could not access the microphone.';
+        return;
+      }
+      if (!pressed) {                                        // released while the microphone was still opening:
+        stream.getTracks().forEach((t) => t.stop());          // stop() ran too early to do anything, so give up here
+        stream = null;
+        return;
+      }
+      chunks = [];
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.start();
+      talk.classList.add('recording');
+      statusEl.textContent = 'Recording... release to send';
+    }
+
+    async function stop() {
+      pressed = false;
+      if (!recorder) return;
+      const r = recorder;
+      recorder = null;
+      talk.classList.remove('recording');
+      const stopped = new Promise((resolve) => { r.onstop = resolve; });
+      r.stop();
+      await stopped;
+      stream.getTracks().forEach((t) => t.stop());            // release the microphone
+      stream = null;
+
+      const blob = new Blob(chunks, { type: 'audio/webm' });
+      chunks = [];
+      if (blob.size < 1000) { statusEl.textContent = 'Too short, try again'; return; }
+
+      statusEl.textContent = 'Transcribing...';
+      try {
+        const form = new FormData();
+        form.append('audio', blob, 'clip.webm');
+        const resp = await fetch('/api/transcribe', { method: 'POST', body: form });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'HTTP ' + resp.status);
+        out.textContent = data.text || '(nothing heard)';
+        statusEl.textContent = 'Ready (language: ' + data.language + ')';
+      } catch (e) {
+        statusEl.textContent = 'Transcription failed: ' + e.message;
+      }
+    }
+
+    talk.addEventListener('mousedown', start);
+    talk.addEventListener('mouseup', stop);
+    talk.addEventListener('mouseleave', stop);               // dragging off the button still sends the clip
+    talk.addEventListener('touchstart', (e) => { e.preventDefault(); start(); });
+    talk.addEventListener('touchend', (e) => { e.preventDefault(); stop(); });
+  </script>
+</body>
+</html>
