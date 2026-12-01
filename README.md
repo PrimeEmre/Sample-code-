@@ -124,6 +124,7 @@ Bug-fix examples: [`Troubleshooting/tkinter-freeze`](./Python-projects/Troublesh
 | [`BasicOfC`](./C-Programing/BasicOfC/) | Hello World, printing, arithmetic, variables, and strings | [Read](https://blog.emreguzel.ca/2026/09/17/introduction-to-c-programming/) |
 | [`UserInput`](./C-Programing/UserInput/) | Reading user input with `scanf` (rectangle area calculator) | [Read](https://blog.emreguzel.ca/2026/09/29/user-input-in-c-a-complete-guide-for-beginners/) |
 | [`Real-World_Projects`](./C-Programing/Real-World_Projects/) | Task manager CLI: structs, `realloc`, file storage, command-line arguments | [Read](https://blog.emreguzel.ca/2026/11/03/how-to-build-real-world-projects-in-c-step-by-step/) |
+| [`AI-Projects`](./C-Programing/AI-Projects/) | AI projects in C: tic-tac-toe minimax, a weather forecaster, and ChessBrain Lite (C engine + Flask + browser UI) | [Read](https://blog.emreguzel.ca/2026/11/27/how-to-make-ai-projects-in-c/) |
 | [`Troubleshooting`](./C-Programing/Troubleshooting/) | Broken and fixed code for five common `scanf` / uninitialised-variable bugs | see the table in its README |
 
 <a id="javascript"></a>

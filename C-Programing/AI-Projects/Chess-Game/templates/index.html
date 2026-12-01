@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChessBrain Lite - C Minimax AI</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>&#9822; ChessBrain Lite</h1>
+    <p class="subtitle">You play White &middot; AI: Minimax + Alpha-Beta in C</p>
+  </header>
+
+  <main>
+    <div id="status">Click a white piece, then click its destination square.</div>
+
+    <div id="clock-black" class="clock"><span class="who">AI (Black)</span><span id="time-black" class="time">--:--</span></div>
+    <div id="board-wrap">
+      <div id="board"></div>
+    </div>
+    <div id="clock-white" class="clock"><span class="who">You (White)</span><span id="time-white" class="time">--:--</span></div>
+
+    <div id="controls">
+      <label>Strength
+        <select id="depth">
+          <option value="1">Easy</option>
+          <option value="2">Medium</option>
+          <option value="3" selected>Hard</option>
+          <option value="4">Very Hard</option>
+          <option value="5">Extreme</option>
+        </select>
+      </label>
+      <label>Time
+        <select id="timeControl">
+          <option value="0">No limit</option>
+          <option value="1">1 min</option>
+          <option value="3">3 min</option>
+          <option value="5" selected>5 min</option>
+          <option value="10">10 min</option>
+          <option value="30">30 min</option>
+        </select>
+      </label>
+      <label>Board
+        <select id="theme">
+          <option value="green" selected>Green</option>
+          <option value="brown">Classic Brown</option>
+          <option value="blue">Blue</option>
+          <option value="gray">Gray</option>
+          <option value="purple">Purple</option>
+        </select>
+      </label>
+      <button id="newGame">New Game</button>
+    </div>
+
+    <details class="legend">
+      <summary>How to play</summary>
+      <p>
+        White moves first. Click your piece, then its destination square.
+        Illegal moves are rejected by the C engine. Pawns auto-promote to queens.
+        Castling is supported: move your king two squares (e1-g1 or e1-c1) when
+        the rook and path are clear.
+      </p>
+    </details>
+  </main>
+
+  <script src="static/script.js"></script>
+</body>
+</html>

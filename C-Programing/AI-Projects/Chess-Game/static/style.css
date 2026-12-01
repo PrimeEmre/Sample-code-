@@ -1,0 +1,192 @@
+/* ============================================
+   ChessBrain Lite - stylesheet
+   Clean dark theme, single accent colour
+   ============================================ */
+
+:root {
+  --bg: #14161f;
+  --panel: #1e212d;
+  --border: #2e3345;
+  --text: #e8e9ee;
+  --muted: #8b90a3;
+  --accent: #f5c542;
+  --win: #7bd89a;
+  --loss: #ff7b7b;
+  --sq: 64px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 16px;
+}
+
+/* ---- Header ---- */
+header { text-align: center; margin-bottom: 20px; }
+h1 { font-size: 1.6rem; font-weight: 600; letter-spacing: 1px; color: var(--accent); }
+.subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: calc(var(--sq) * 8 + 8px);
+  max-width: 100%;
+}
+
+/* ---- Status ---- */
+#status {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+}
+#status.win   { border-left-color: var(--win);  color: var(--win); }
+#status.loss  { border-left-color: var(--loss); color: var(--loss); }
+#status.think { animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity: 0.55; } }
+
+/* ---- Clocks ---- */
+.clock {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px;
+  margin: 6px 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  transition: border-color 0.2s, color 0.2s;
+}
+.clock .time {
+  font-family: Consolas, monospace;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.clock.active { border-color: var(--accent); color: var(--accent); }
+.clock.low .time { color: var(--loss); }
+
+/* ---- Board ---- */
+#board-wrap { position: relative; }
+
+#board {
+  --light: #eeeed2;
+  --dark: #769656;
+  display: grid;
+  grid-template-columns: repeat(8, var(--sq));
+  grid-template-rows: repeat(8, var(--sq));
+  border: 4px solid var(--panel);
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  user-select: none;
+}
+#board.theme-brown  { --light: #f0d9b5; --dark: #b58863; }
+#board.theme-blue   { --light: #dee3e6; --dark: #8ca2ad; }
+#board.theme-gray   { --light: #e0e0e0; --dark: #8a8a8a; }
+#board.theme-purple { --light: #e8dff5; --dark: #9070b8; }
+
+.square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--sq) * 0.69);
+  cursor: pointer;
+  position: relative;
+}
+.light { background: var(--light); }
+.dark  { background: var(--dark); }
+
+.square.selected { box-shadow: inset 0 0 0 4px var(--accent); }
+.square.lastmove::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 197, 66, 0.3);
+  pointer-events: none;
+}
+
+.piece-w { color: #fff;    text-shadow: 0 0 3px #000, 1px 1px 2px #000; }
+.piece-b { color: #1a1a1a; text-shadow: 0 0 3px #aaa; }
+
+.coords { position: absolute; font-size: 10px; color: rgba(0, 0, 0, 0.5); }
+.rank { top: 2px; left: 3px; }
+.file { bottom: 1px; right: 3px; }
+
+/* ---- Controls ---- */
+#controls {
+  margin-top: 14px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+#controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  flex: 1;
+  min-width: 90px;
+}
+
+select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+button {
+  background: var(--accent);
+  color: #1a1a1a;
+  border: none;
+  padding: 9px 20px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+button:hover { filter: brightness(1.1); }
+
+/* ---- How to play ---- */
+.legend {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.legend summary { cursor: pointer; text-align: center; }
+.legend p { margin-top: 8px; text-align: center; }
+
+/* ---- Mobile ---- */
+@media (max-width: 600px) {
+  :root { --sq: 42px; }
+}
