@@ -1314,14 +1314,25 @@ function setupCallMode() {
     let holdTalkRecorder = null;
     let holdTalkChunks = [];
     let holdTalkStream = null;
+    // True while the button is physically held down. getUserMedia takes a moment, and a very quick
+    // tap used to release the button BEFORE the recorder existed: stopHoldToTalk() found nothing to
+    // stop and returned, then startHoldToTalk() finished and recorded with nobody holding the button,
+    // leaving the button highlighted and "Recording" on screen until the next press.
+    let holdTalkPressed = false;
 
     async function startHoldToTalk() {
+        holdTalkPressed = true;
         if (holdTalkRecorder || !window.isSecureContext) return;
         try {
             holdTalkStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (e) {
             console.warn('[call] hold-to-talk mic access failed:', e);
             statusEl.textContent = '🎤 Could not access microphone for hold-to-talk.';
+            return;
+        }
+        if (!holdTalkPressed) { // released while the microphone was still opening: give up, free the mic
+            holdTalkStream.getTracks().forEach(track => track.stop());
+            holdTalkStream = null;
             return;
         }
         holdTalkChunks = [];
@@ -1333,6 +1344,7 @@ function setupCallMode() {
     }
 
     async function stopHoldToTalk() {
+        holdTalkPressed = false;
         if (!holdTalkRecorder) return;
         const recorder = holdTalkRecorder;
         holdTalkRecorder = null;
