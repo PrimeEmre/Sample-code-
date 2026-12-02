@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PC Pulse - Live Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>PC Pulse</h1>
+    <p class="subtitle">Your computer, live in the browser</p>
+    <div id="health-badge">loading...</div>
+  </header>
+
+  <main>
+    <!-- The four big cards -->
+    <section class="cards">
+      <div class="card" id="card-cpu">
+        <h2>CPU</h2>
+        <div class="big" id="cpu-value">--%</div>
+        <div class="bar"><div class="fill" id="cpu-bar"></div></div>
+        <p class="note" id="cpu-note">-- cores</p>
+      </div>
+
+      <div class="card" id="card-mem">
+        <h2>Memory (RAM)</h2>
+        <div class="big" id="mem-value">--%</div>
+        <div class="bar"><div class="fill" id="mem-bar"></div></div>
+        <p class="note" id="mem-note">-- / -- GB</p>
+      </div>
+
+      <div class="card" id="card-disk">
+        <h2>Disk</h2>
+        <div class="big" id="disk-value">--%</div>
+        <div class="bar"><div class="fill" id="disk-bar"></div></div>
+        <p class="note" id="disk-note">-- / -- GB</p>
+      </div>
+
+      <div class="card" id="card-net">
+        <h2>Network</h2>
+        <div class="big small-text">
+          <div>&darr; <span id="net-recv">--</span> MB</div>
+          <div>&uarr; <span id="net-sent">--</span> MB</div>
+        </div>
+        <p class="note">total since boot</p>
+      </div>
+    </section>
+
+    <!-- CPU history line chart -->
+    <section class="panel">
+      <h2>CPU history</h2>
+      <canvas id="cpu-chart" width="600" height="140"></canvas>
+    </section>
+
+    <!-- Uptime + advice from the C brain -->
+    <section class="panel">
+      <h2>Health check</h2>
+      <p>Computer awake for: <strong id="uptime">--</strong></p>
+      <ul id="advice-list"></ul>
+      <p id="battery-line" class="hidden"></p>
+      <div class="fix-row">
+        <button id="fix-button">Fix now</button>
+        <span id="fix-result">frees unused RAM and eases the busiest apps</span>
+      </div>
+    </section>
+
+    <!-- AI crew report panel -->
+    <section class="panel" id="report-panel">
+      <h2>AI Health Report</h2>
+      <div class="report-meta">
+        <span id="report-source">...</span>
+        <span id="report-updated"></span>
+        <button id="report-refresh">Refresh report</button>
+      </div>
+      <div id="report-body" class="report-body">loading report...</div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="last-update">waiting for data...</span>
+    <span>C engine + Python Flask + HTML/CSS/JS</span>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

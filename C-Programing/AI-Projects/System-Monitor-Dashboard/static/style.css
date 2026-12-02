@@ -1,0 +1,360 @@
+/* PC Pulse - dashboard styles
+   Dark theme, colored cards, animated bars. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(135deg, #0f1420 0%, #1a2332 100%);
+  color: #e8ecf1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  text-align: center;
+  padding: 28px 16px 18px;
+}
+
+h1 {
+  font-size: 2.2rem;
+  letter-spacing: 3px;
+  color: #4fc3f7;
+}
+
+.subtitle { color: #8fa3b8; margin-top: 4px; }
+
+/* Health badge: green / yellow / red from the C brain */
+#health-badge {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: #26334a;
+  color: #8fa3b8;
+  transition: background 0.4s, color 0.4s;
+}
+#health-badge.low      { background: #1b4d2e; color: #7bffa8; }
+#health-badge.moderate { background: #4d3b1b; color: #ffd97b; }
+#health-badge.high     { background: #552c14; color: #ffab5e; }
+#health-badge.critical { background: #55141b; color: #ff7b8a; }
+
+main {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 10px 16px 24px;
+  flex: 1;
+}
+
+/* ---- the four stat cards ---- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #1c2637;
+  border: 1px solid #2c3a52;
+  border-radius: 14px;
+  padding: 18px;
+  transition: border-color 0.4s;
+}
+.card.warn  { border-color: #ffb347; }
+.card.danger { border-color: #ff6b7a; }
+
+.card h2 {
+  font-size: 0.85rem;
+  color: #8fa3b8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.big {
+  font-size: 2.4rem;
+  font-weight: bold;
+  margin: 8px 0;
+  color: #4fc3f7;
+}
+.big.small-text { font-size: 1.3rem; line-height: 1.5; }
+
+.note { color: #8fa3b8; font-size: 0.85rem; }
+
+/* progress bars */
+.bar {
+  height: 10px;
+  background: #0f1420;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.fill {
+  height: 100%;
+  width: 0%;
+  background: #4fc3f7;
+  border-radius: 999px;
+  transition: width 0.5s, background 0.5s;
+}
+.fill.warn   { background: #ffb347; }
+.fill.danger { background: #ff6b7a; }
+
+/* ---- panels (chart + health) ---- */
+.panel {
+  background: #1c2637;
+  border: 1px solid #2c3a52;
+  border-radius: 14px;
+  padding: 18px;
+  margin-top: 16px;
+}
+.panel h2 {
+  font-size: 0.85rem;
+  color: #8fa3b8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+#cpu-chart { width: 100%; height: 140px; }
+
+#advice-list {
+  list-style: none;
+  margin-top: 8px;
+}
+#advice-list li {
+  padding: 6px 0 6px 22px;
+  position: relative;
+  color: #cdd9e5;
+}
+#advice-list li::before {
+  content: "\2726";
+  position: absolute;
+  left: 0;
+  color: #4fc3f7;
+}
+
+.hidden { display: none; }
+
+/* ---- AI crew report panel ---- */
+.report-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #8fa3b8;
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+.report-meta span:first-child { color: #4fc3f7; }
+
+#report-refresh {
+  margin-left: auto;
+  background: #26334a;
+  color: #e8ecf1;
+  border: 1px solid #2c3a52;
+  border-radius: 8px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.3s;
+}
+#report-refresh:hover { background: #33445f; }
+
+/* ---- fix button ---- */
+.fix-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+#fix-button {
+  background: #1b4d2e;
+  color: #7bffa8;
+  border: 1px solid #2c6b45;
+  border-radius: 8px;
+  padding: 8px 20px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background 0.3s, transform 0.15s ease;
+}
+#fix-button:hover:not(:disabled)  { background: #236b3f; transform: translateY(-2px); }
+#fix-button:active:not(:disabled) { transform: translateY(0) scale(0.96); }
+#fix-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+#fix-result {
+  color: #8fa3b8;
+  font-size: 0.85rem;
+}
+
+.report-body {
+  background: #131b29;
+  border: 1px solid #2c3a52;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #cdd9e5;
+}
+.report-body .md-h1 {
+  color: #4fc3f7;
+  font-size: 1.15rem;
+  margin: 4px 0 8px;
+}
+.report-body .md-h2 {
+  color: #8fd0f0;
+  font-size: 0.95rem;
+  margin: 10px 0 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.report-body .md-li {
+  padding: 2px 0 2px 18px;
+  position: relative;
+}
+.report-body .md-li::before {
+  content: "\2022";
+  position: absolute;
+  left: 4px;
+  color: #4fc3f7;
+}
+.report-body .md-space { height: 6px; }
+.report-body strong { color: #e8ecf1; }
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 20px;
+  color: #5f7288;
+  font-size: 0.8rem;
+  border-top: 1px solid #2c3a52;
+}
+
+/* ================= ANIMATIONS ================= */
+
+/* --- keyframes --- */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes popIn {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.18); color: #ffffff; }
+  100% { transform: scale(1); }
+}
+@keyframes badgePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 195, 247, 0.35); }
+  50%      { box-shadow: 0 0 0 10px rgba(79, 195, 247, 0); }
+}
+@keyframes titleGlow {
+  0%, 100% { text-shadow: 0 0 8px rgba(79, 195, 247, 0.25); }
+  50%      { text-shadow: 0 0 22px rgba(79, 195, 247, 0.65); }
+}
+@keyframes bgShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  30%      { transform: scale(1.25); }
+  60%      { transform: scale(1.05); }
+}
+
+/* --- animated background (slow drifting gradient) --- */
+body {
+  background: linear-gradient(135deg, #0f1420, #1a2332, #16202e, #121a28);
+  background-size: 300% 300%;
+  animation: bgShift 18s ease-in-out infinite;
+}
+
+/* --- title glow --- */
+h1 { animation: titleGlow 4s ease-in-out infinite; }
+
+/* --- health badge pulses --- */
+#health-badge { animation: badgePulse 2.4s ease-in-out infinite; }
+#health-badge.critical { animation: heartbeat 1.2s ease-in-out infinite; }
+
+/* --- cards: staggered entrance + hover lift --- */
+.card {
+  opacity: 0;
+  animation: fadeInUp 0.6s ease-out forwards;
+  transition: border-color 0.4s, transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.card:nth-child(1) { animation-delay: 0.05s; }
+.card:nth-child(2) { animation-delay: 0.15s; }
+.card:nth-child(3) { animation-delay: 0.25s; }
+.card:nth-child(4) { animation-delay: 0.35s; }
+
+/* --- panels slide in after the cards --- */
+.panel {
+  opacity: 0;
+  animation: fadeInUp 0.6s ease-out forwards;
+  animation-delay: 0.45s;
+  transition: border-color 0.4s;
+}
+.panel:hover { border-color: #3a4c6e; }
+
+/* --- number pop when the value changes (class added by JS) --- */
+.big.pop { animation: popIn 0.35s ease-out; }
+
+/* --- bars: shimmering highlight riding the fill --- */
+.bar { position: relative; }
+.fill { position: relative; overflow: hidden; }
+.fill::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 45%; height: 100%;
+  background: linear-gradient(90deg,
+              transparent, rgba(255,255,255,0.35), transparent);
+  animation: shimmer 2.2s linear infinite;
+}
+
+/* --- advice lines slide in, staggered --- */
+#advice-list li {
+  opacity: 0;
+  animation: slideIn 0.4s ease-out forwards;
+}
+#advice-list li:nth-child(1) { animation-delay: 0.05s; }
+#advice-list li:nth-child(2) { animation-delay: 0.15s; }
+#advice-list li:nth-child(3) { animation-delay: 0.25s; }
+
+/* --- refresh button micro-interaction --- */
+#report-refresh {
+  transition: background 0.3s, transform 0.15s ease;
+}
+#report-refresh:hover  { transform: translateY(-2px); }
+#report-refresh:active { transform: translateY(0) scale(0.96); }
+
+/* --- report body fades when reloaded --- */
+.report-body { animation: fadeInUp 0.5s ease-out; }
+
+/* --- footer breathes --- */
+footer { transition: color 0.5s; }
+
+/* --- respect users who prefer less motion --- */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
