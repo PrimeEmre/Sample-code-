@@ -17,6 +17,7 @@ Code from the "Problems & Solutions" posts on the blog. `bug.py` reproduces the 
 | [`typeerror-not-callable`](./typeerror-not-callable/) | `TypeError: 'int' object is not callable`: six causes, from `sum = 0` to a missing `*` | [Read](https://blog.emreguzel.ca/2026/11/17/typeerror-int-object-is-not-callable-fix/) |
 | [`typeerror-concatenate`](./typeerror-concatenate/) | `TypeError: can only concatenate str (not "int") to str`: five causes plus three related errors, from `input()` to `split()` | [Read](https://blog.emreguzel.ca/2026/12/03/typeerror-can-only-concatenate-str-not-int-to-str-fix/) |
 | [`pyserial-no-attribute-serial`](./pyserial-no-attribute-serial/) | `module 'serial' has no attribute 'Serial'`: a diagnostic script for three causes | [Read](https://blog.emreguzel.ca/2026/11/09/pyserial-module-serial-has-no-attribute-serial/) |
+| [`nameerror`](./nameerror/) | `NameError: name 'x' is not defined`: six causes, from a typo to a missing import | [Read](https://blog.emreguzel.ca/2026/12/03/nameerror-name-x-is-not-defined-fix/) |
 
 ## Run
 
