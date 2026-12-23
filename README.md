@@ -29,6 +29,7 @@ This workspace documents my journey as a frontend designer and developer. It mix
 - [Repository Structure](#repository-structure)
 - [Projects](#projects)
   - [AI Agents & Hardware Integration](#ai-agents)
+  - [ESP32](#esp32)
   - [Python & AI](#python-ai)
   - [C Programming](#c-programming)
   - [JavaScript](#javascript)
@@ -48,6 +49,8 @@ Sample-code-/
 ├── Agent_with_Hardware/          # AI agents that drive physical hardware (Arduino)
 │   ├── Jarvis-Hardware-Program--local/
 │   └── The-Hardware-Integrated-AI-Pomodoro-Manager--local/
+├── ESP32-projects/
+│   └── esp-32-camera/            # ESP32-S3 camera motion detector
 ├── Python-projects/
 │   ├── Agent/                    # AI Agents — Part 1
 │   ├── Agets-part-2/             # AI Agents — Part 2 (local models)
@@ -98,6 +101,13 @@ Sample-code-/
 | 🤖 [`Code-AI-Agent-code`](./Python-projects/Agent/Code-AI-Agent-code) | Automated coding companion and script generation |
 | 📉 [`Crypto-Stock-Price-Predictor`](./Python-projects/Agent/Crypto-Stock-Price-Predictor) | Predictive intelligence terminal for crypto market tracking |
 | ✍️ [`Ghostwriter-AI`](./Python-projects/Agent/Ghostwriter-AI) | Generative writing engine for creative content workflows |
+
+<a id="esp32"></a>
+### 📷 ESP32
+
+| Project | Folder | Blog Post |
+|---|---|---|
+| **ESP32-S3 Camera Motion Detector**: the camera compares frames and switches between a green and a red LED | [`esp-32-camera`](./ESP32-projects/esp-32-camera/) | [ESP32 Projects](https://blog.emreguzel.ca/2026/12/22/esp32-projects/) |
 
 <a id="python-ai"></a>
 ### 🐍 Python & AI
@@ -192,6 +202,7 @@ cd Sample-code-
 | **JavaScript / HTML** | Open the folder's `index.html` in your browser — no build step needed |
 | **Unity** | Open `maze_game/` from Unity Hub |
 | **Arduino** | Upload the `.ino` sketch with the Arduino IDE, then run the paired Python controller |
+| **ESP32** | Upload `main.ino` with the Arduino IDE using **ESP32S3 Dev Module** and **PSRAM: OPI PSRAM**, as described in the folder's README |
 
 ---
 
