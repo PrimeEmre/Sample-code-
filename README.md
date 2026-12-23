@@ -50,6 +50,7 @@ Sample-code-/
 │   ├── Jarvis-Hardware-Program--local/
 │   └── The-Hardware-Integrated-AI-Pomodoro-Manager--local/
 ├── ESP32-projects/
+│   ├── led-blink/                # Blink an LED
 │   └── esp-32-camera/            # ESP32-S3 camera motion detector
 ├── Python-projects/
 │   ├── Agent/                    # AI Agents — Part 1
@@ -107,6 +108,7 @@ Sample-code-/
 
 | Project | Folder | Blog Post |
 |---|---|---|
+| **LED Blink**: blinks an LED on GPIO 2 and reports it on the Serial Monitor | [`led-blink`](./ESP32-projects/led-blink/) | [ESP32 Projects](https://blog.emreguzel.ca/2026/12/22/esp32-projects/) |
 | **ESP32-S3 Camera Motion Detector**: the camera compares frames and switches between a green and a red LED | [`esp-32-camera`](./ESP32-projects/esp-32-camera/) | [ESP32 Projects](https://blog.emreguzel.ca/2026/12/22/esp32-projects/) |
 
 <a id="python-ai"></a>
@@ -202,7 +204,7 @@ cd Sample-code-
 | **JavaScript / HTML** | Open the folder's `index.html` in your browser — no build step needed |
 | **Unity** | Open `maze_game/` from Unity Hub |
 | **Arduino** | Upload the `.ino` sketch with the Arduino IDE, then run the paired Python controller |
-| **ESP32** | Upload `main.ino` with the Arduino IDE using **ESP32S3 Dev Module** and **PSRAM: OPI PSRAM**, as described in the folder's README |
+| **ESP32** | Upload the folder's `main.ino` with the Arduino IDE. Each folder's README lists the board settings |
 
 ---
 
